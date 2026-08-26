@@ -33,9 +33,14 @@ func copyNames(m map[string]string) map[string]string {
 }
 
 // ExecuteOrder runs steps in topological order, checkpointing after each.
+// It honors ctx cancellation between steps: a cancelled context stops the
+// loop before any further step runs, returning the steps completed so far.
 func (p *Pipeline) ExecuteOrder(ctx context.Context, runID, wfID string, order []string, names map[string]string, skip map[string]bool) ([]string, error) {
 	var completed []string
 	for _, stepID := range order {
+		if err := ctx.Err(); err != nil {
+			return completed, err
+		}
 		if skip != nil && skip[stepID] {
 			completed = append(completed, stepID)
 			continue

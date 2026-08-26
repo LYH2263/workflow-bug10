@@ -5,9 +5,14 @@ import (
 )
 
 // Resume continues a paused workflow run from its last checkpoint.
+// It honors ctx cancellation: an already-cancelled context resumes nothing,
+// and a context cancelled mid-resume stops before subsequent steps.
 func (e *Engine) Resume(ctx context.Context, runID string) (*RunResult, error) {
 	if e.closed.Load() {
 		return nil, ErrClosed
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	st := e.getRun(runID)
 	if st == nil {

@@ -53,6 +53,9 @@ func (o *Orchestrator) Run(ctx context.Context, runID string, in *WorkflowInput)
 
 // Resume continues from last checkpoint.
 func (o *Orchestrator) Resume(ctx context.Context, runID, wfID string) (*RunOutput, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return o.stages.ResumeFromCheckpoint(ctx, runID, wfID)
 }
 

@@ -114,6 +114,9 @@ func (s *Stages) RunSteps(ctx context.Context, runID string, in *WorkflowInput) 
 
 // ResumeFromCheckpoint loads checkpoint and runs remaining steps.
 func (s *Stages) ResumeFromCheckpoint(ctx context.Context, runID, wfID string) (*RunOutput, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	rec, err := s.cpStore.Load(runID)
 	if err != nil {
 		return nil, err
